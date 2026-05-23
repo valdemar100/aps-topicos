@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CampusFlow 360</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">MVP acadêmico</p>
+        <h1>CampusFlow 360</h1>
+      </div>
+      <div class="topbar-actions" aria-label="Ações rápidas">
+        <p class="server-status" id="apiStatus" role="status">Conectando API...</p>
+        <button class="icon-button" id="seedButton" type="button" title="Restaurar dados simulados" aria-label="Restaurar dados simulados">
+          ↺
+        </button>
+        <button class="icon-button danger" id="clearButton" type="button" title="Limpar chamados" aria-label="Limpar chamados">
+          ×
+        </button>
+      </div>
+    </header>
+
+    <main class="app-shell">
+      <section class="metrics-band" aria-label="Indicadores gerenciais">
+        <article class="metric">
+          <span>Total</span>
+          <strong id="totalTickets">0</strong>
+        </article>
+        <article class="metric">
+          <span>Abertos</span>
+          <strong id="openTickets">0</strong>
+        </article>
+        <article class="metric">
+          <span>Em atendimento</span>
+          <strong id="progressTickets">0</strong>
+        </article>
+        <article class="metric">
+          <span>Resolvidos</span>
+          <strong id="resolvedTickets">0</strong>
+        </article>
+        <article class="metric accent">
+          <span>Alta prioridade</span>
+          <strong id="highTickets">0</strong>
+        </article>
+      </section>
+
+      <section class="content-grid">
+        <form class="ticket-form" id="ticketForm" novalidate>
+          <div class="section-heading">
+            <p class="eyebrow">Novo registro</p>
+            <h2>Abertura de chamado</h2>
+          </div>
+
+          <div class="field-grid">
+            <label>
+              Solicitante
+              <input id="requester" name="requester" type="text" placeholder="Nome completo" required />
+            </label>
+
+            <label>
+              Perfil
+              <select id="profile" name="profile" required>
+                <option value="">Selecione</option>
+                <option value="Aluno">Aluno</option>
+                <option value="Professor">Professor</option>
+                <option value="Colaborador">Colaborador</option>
+              </select>
+            </label>
+
+            <label>
+              Título
+              <input id="title" name="title" type="text" placeholder="Ex.: Projetor sem imagem" required />
+            </label>
+
+            <label>
+              Categoria
+              <select id="category" name="category" required>
+                <option value="">Selecione</option>
+                <option value="Infraestrutura">Infraestrutura</option>
+                <option value="TI">TI</option>
+                <option value="Acadêmico">Acadêmico</option>
+                <option value="Administrativo">Administrativo</option>
+                <option value="Equipamento">Equipamento</option>
+              </select>
+            </label>
+
+            <label>
+              Tipo de local
+              <select id="locationType" name="locationType" required>
+                <option value="">Selecione</option>
+                <option value="Sala">Sala</option>
+                <option value="Laboratório">Laboratório</option>
+                <option value="Setor administrativo">Setor administrativo</option>
+                <option value="Área comum">Área comum</option>
+              </select>
+            </label>
+
+            <label>
+              Local
+              <input id="location" name="location" type="text" placeholder="Ex.: Laboratório 03" required />
+            </label>
+
+            <label>
+              Equipamento
+              <input id="equipment" name="equipment" type="text" placeholder="Ex.: Projetor P-204" />
+            </label>
+
+            <label>
+              Prioridade
+              <select id="priority" name="priority" required>
+                <option value="">Selecione</option>
+                <option value="Baixa">Baixa</option>
+                <option value="Média">Média</option>
+                <option value="Alta">Alta</option>
+              </select>
+            </label>
+          </div>
+
+          <label>
+            Descrição do problema
+            <textarea id="description" name="description" rows="4" placeholder="Descreva o problema observado" required></textarea>
+          </label>
+
+          <p class="form-feedback" id="formFeedback" role="alert"></p>
+
+          <div class="form-actions">
+            <button class="primary-button" type="submit">Cadastrar chamado</button>
+          </div>
+        </form>
+
+        <section class="panel" aria-label="Acompanhamento dos chamados">
+          <div class="section-heading split">
+            <div>
+              <p class="eyebrow">Operação</p>
+              <h2>Acompanhamento</h2>
+            </div>
+            <span id="lastUpdate" class="last-update">Sem atualizações</span>
+          </div>
+
+          <div class="toolbar" aria-label="Filtros de chamados">
+            <label>
+              Status
+              <select id="statusFilter">
+                <option value="Todos">Todos</option>
+                <option value="Aberto">Aberto</option>
+                <option value="Em atendimento">Em atendimento</option>
+                <option value="Resolvido">Resolvido</option>
+              </select>
+            </label>
+
+            <label>
+              Prioridade
+              <select id="priorityFilter">
+                <option value="Todas">Todas</option>
+                <option value="Baixa">Baixa</option>
+                <option value="Média">Média</option>
+                <option value="Alta">Alta</option>
+              </select>
+            </label>
+
+            <label class="search-field">
+              Buscar
+              <input id="searchInput" type="search" placeholder="Título, local ou solicitante" />
+            </label>
+          </div>
+
+          <div class="status-chart" id="statusChart" aria-label="Distribuição por status"></div>
+
+          <div class="ticket-list" id="ticketList" aria-live="polite"></div>
+        </section>
+      </section>
+    </main>
+
+    <template id="ticketTemplate">
+      <article class="ticket-card">
+        <div class="ticket-card-header">
+          <div>
+            <p class="ticket-id"></p>
+            <h3></h3>
+          </div>
+          <span class="priority-badge"></span>
+        </div>
+
+        <p class="ticket-description"></p>
+
+        <dl class="ticket-meta">
+          <div>
+            <dt>Solicitante</dt>
+            <dd class="requester"></dd>
+          </div>
+          <div>
+            <dt>Categoria</dt>
+            <dd class="category"></dd>
+          </div>
+          <div>
+            <dt>Local</dt>
+            <dd class="location"></dd>
+          </div>
+          <div>
+            <dt>Equipamento</dt>
+            <dd class="equipment"></dd>
+          </div>
+          <div>
+            <dt>Criado em</dt>
+            <dd class="created"></dd>
+          </div>
+          <div>
+            <dt>Resolvido em</dt>
+            <dd class="resolved"></dd>
+          </div>
+        </dl>
+
+        <div class="ticket-footer">
+          <label>
+            Status
+            <select class="status-select">
+              <option value="Aberto">Aberto</option>
+              <option value="Em atendimento">Em atendimento</option>
+              <option value="Resolvido">Resolvido</option>
+            </select>
+          </label>
+        </div>
+      </article>
+    </template>
+
+    <script src="app.js"></script>
+  </body>
+</html>
