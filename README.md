@@ -110,6 +110,9 @@ erDiagram
 - `PATCH /api/tickets/:id/status`: atualiza status.
 - `POST /api/tickets/reset`: restaura dados simulados.
 - `DELETE /api/tickets`: limpa chamados.
+- `POST /api/login`: autentica usuário de demonstração.
+- `GET /api/users/demo`: lista usuários de demonstração sem senha.
+- `GET /api/analytics`: consolida métricas gerenciais, SLA, recorrências, equipamentos com defeito e previsão de demanda.
 
 ## Relatório
 
@@ -132,3 +135,40 @@ Depois, acesse:
 ```text
 http://localhost:3000
 ```
+
+## Resoluções implementadas no protótipo expandido
+
+O MVP foi expandido para demonstrar como os principais problemas do cenário são tratados na prática:
+
+- Chamados sem prioridade definida: todo chamado exige prioridade baixa, média ou alta.
+- Demora no atendimento: o painel calcula SLA por prioridade e mostra chamados vencidos.
+- Falta de controle de equipamentos: chamados ativos com equipamento informado aparecem no painel de equipamentos com defeito.
+- Falta de indicadores de atendimento: o dashboard exibe tempo médio de resolução e distribuição por status.
+- Falta de visão consolidada: o painel mostra categoria crítica, local recorrente e problemas mais repetidos.
+- Retrabalho e baixa rastreabilidade: cada chamado mantém solicitante, perfil, local, equipamento, data, status e histórico de resolução.
+- Ausência de previsão de demanda: a API calcula uma previsão simples para os próximos 7 dias com base nos chamados recentes.
+
+## Acessos de demonstração
+
+O protótipo possui tela de login e interfaces separadas por perfil:
+
+| Perfil | E-mail | Senha | Interface |
+|---|---|---|---|
+| Aluno | aluno@campusflow.com | 123456 | Abre chamados e acompanha os próprios chamados. |
+| Professor | professor@campusflow.com | 123456 | Abre chamados e acompanha os próprios chamados. |
+| ADM | admin@campusflow.com | admin123 | Visualiza dashboard completo, recorrências, SLA, equipamentos e altera status. |
+
+## Deploy na nuvem (Render)
+
+O projeto está preparado para publicação como Web Service Node.js no Render.
+
+Configuração recomendada:
+
+- Repositório: `valdemar100/aps-topicos`
+- Branch: `main`
+- Runtime/Language: Node
+- Build Command: `npm install`
+- Start Command: `npm start`
+- Porta: definida automaticamente por `process.env.PORT`
+
+O arquivo `render.yaml` também permite criar o serviço usando Blueprint no Render. Como o MVP usa arquivo JSON/localStorage simulado, os dados gravados no servidor podem reiniciar em novos deploys; para produção, a evolução indicada é usar banco de dados.

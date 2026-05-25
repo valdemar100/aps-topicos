@@ -2,3 +2,5 @@ data/tickets.json
 playwright-artifacts-*/
 playwright_chromiumdev_profile-*/
 *.log
+relatorio_assets/
+relatorio_render/

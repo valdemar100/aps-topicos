@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="pt-BR">
   <head>
     <meta charset="UTF-8" />
@@ -7,172 +7,313 @@
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
-    <header class="topbar">
-      <div>
-        <p class="eyebrow">MVP acadêmico</p>
-        <h1>CampusFlow 360</h1>
-      </div>
-      <div class="topbar-actions" aria-label="Ações rápidas">
-        <p class="server-status" id="apiStatus" role="status">Conectando API...</p>
-        <button class="icon-button" id="seedButton" type="button" title="Restaurar dados simulados" aria-label="Restaurar dados simulados">
-          ↺
-        </button>
-        <button class="icon-button danger" id="clearButton" type="button" title="Limpar chamados" aria-label="Limpar chamados">
-          ×
-        </button>
-      </div>
-    </header>
+    <section class="login-screen" id="loginScreen">
+      <div class="login-panel">
+        <div class="login-brand">
+          <p class="eyebrow">CampusFlow 360</p>
+          <h1>Acesso ao sistema</h1>
+          <p>Entre como aluno, professor ou administrador para visualizar a interface correspondente ao seu perfil.</p>
+        </div>
 
-    <main class="app-shell">
-      <section class="metrics-band" aria-label="Indicadores gerenciais">
-        <article class="metric">
-          <span>Total</span>
-          <strong id="totalTickets">0</strong>
-        </article>
-        <article class="metric">
-          <span>Abertos</span>
-          <strong id="openTickets">0</strong>
-        </article>
-        <article class="metric">
-          <span>Em atendimento</span>
-          <strong id="progressTickets">0</strong>
-        </article>
-        <article class="metric">
-          <span>Resolvidos</span>
-          <strong id="resolvedTickets">0</strong>
-        </article>
-        <article class="metric accent">
-          <span>Alta prioridade</span>
-          <strong id="highTickets">0</strong>
-        </article>
-      </section>
-
-      <section class="content-grid">
-        <form class="ticket-form" id="ticketForm" novalidate>
-          <div class="section-heading">
-            <p class="eyebrow">Novo registro</p>
-            <h2>Abertura de chamado</h2>
-          </div>
-
-          <div class="field-grid">
-            <label>
-              Solicitante
-              <input id="requester" name="requester" type="text" placeholder="Nome completo" required />
-            </label>
-
-            <label>
-              Perfil
-              <select id="profile" name="profile" required>
-                <option value="">Selecione</option>
-                <option value="Aluno">Aluno</option>
-                <option value="Professor">Professor</option>
-                <option value="Colaborador">Colaborador</option>
-              </select>
-            </label>
-
-            <label>
-              Título
-              <input id="title" name="title" type="text" placeholder="Ex.: Projetor sem imagem" required />
-            </label>
-
-            <label>
-              Categoria
-              <select id="category" name="category" required>
-                <option value="">Selecione</option>
-                <option value="Infraestrutura">Infraestrutura</option>
-                <option value="TI">TI</option>
-                <option value="Acadêmico">Acadêmico</option>
-                <option value="Administrativo">Administrativo</option>
-                <option value="Equipamento">Equipamento</option>
-              </select>
-            </label>
-
-            <label>
-              Tipo de local
-              <select id="locationType" name="locationType" required>
-                <option value="">Selecione</option>
-                <option value="Sala">Sala</option>
-                <option value="Laboratório">Laboratório</option>
-                <option value="Setor administrativo">Setor administrativo</option>
-                <option value="Área comum">Área comum</option>
-              </select>
-            </label>
-
-            <label>
-              Local
-              <input id="location" name="location" type="text" placeholder="Ex.: Laboratório 03" required />
-            </label>
-
-            <label>
-              Equipamento
-              <input id="equipment" name="equipment" type="text" placeholder="Ex.: Projetor P-204" />
-            </label>
-
-            <label>
-              Prioridade
-              <select id="priority" name="priority" required>
-                <option value="">Selecione</option>
-                <option value="Baixa">Baixa</option>
-                <option value="Média">Média</option>
-                <option value="Alta">Alta</option>
-              </select>
-            </label>
-          </div>
-
+        <form class="login-form" id="loginForm" novalidate>
           <label>
-            Descrição do problema
-            <textarea id="description" name="description" rows="4" placeholder="Descreva o problema observado" required></textarea>
+            E-mail
+            <input id="loginEmail" type="email" placeholder="seu acesso" required />
           </label>
-
-          <p class="form-feedback" id="formFeedback" role="alert"></p>
-
-          <div class="form-actions">
-            <button class="primary-button" type="submit">Cadastrar chamado</button>
-          </div>
+          <label>
+            Senha
+            <input id="loginPassword" type="password" placeholder="senha" required />
+          </label>
+          <p class="form-feedback" id="loginFeedback" role="alert"></p>
+          <button class="primary-button" type="submit">Entrar</button>
         </form>
 
-        <section class="panel" aria-label="Acompanhamento dos chamados">
-          <div class="section-heading split">
-            <div>
-              <p class="eyebrow">Operação</p>
-              <h2>Acompanhamento</h2>
-            </div>
-            <span id="lastUpdate" class="last-update">Sem atualizações</span>
-          </div>
+        <div class="demo-access" aria-label="Acessos de demonstração">
+          <button type="button" data-email="aluno@campusflow.com" data-password="123456">
+            <strong>Aluno</strong>
+            <span>aluno@campusflow.com</span>
+          </button>
+          <button type="button" data-email="professor@campusflow.com" data-password="123456">
+            <strong>Professor</strong>
+            <span>professor@campusflow.com</span>
+          </button>
+          <button type="button" data-email="admin@campusflow.com" data-password="admin123">
+            <strong>ADM</strong>
+            <span>admin@campusflow.com</span>
+          </button>
+        </div>
+      </div>
+    </section>
 
-          <div class="toolbar" aria-label="Filtros de chamados">
-            <label>
-              Status
-              <select id="statusFilter">
-                <option value="Todos">Todos</option>
-                <option value="Aberto">Aberto</option>
-                <option value="Em atendimento">Em atendimento</option>
-                <option value="Resolvido">Resolvido</option>
-              </select>
-            </label>
+    <section id="appView" hidden>
+      <header class="topbar">
+        <div>
+          <p class="eyebrow" id="roleSubtitle">MVP acadêmico</p>
+          <h1 id="pageTitle">CampusFlow 360</h1>
+        </div>
+        <div class="topbar-actions" aria-label="Ações rápidas">
+          <p class="user-badge" id="userBadge">Usuário</p>
+          <p class="server-status" id="apiStatus" role="status">Conectando API...</p>
+          <button class="icon-button admin-only" id="seedButton" type="button" title="Restaurar dados simulados" aria-label="Restaurar dados simulados">
+            ↺
+          </button>
+          <button class="icon-button danger admin-only" id="clearButton" type="button" title="Limpar chamados" aria-label="Limpar chamados">
+            ×
+          </button>
+          <button class="icon-button" id="logoutButton" type="button" title="Sair" aria-label="Sair">
+            ⎋
+          </button>
+        </div>
+      </header>
 
-            <label>
-              Prioridade
-              <select id="priorityFilter">
-                <option value="Todas">Todas</option>
-                <option value="Baixa">Baixa</option>
-                <option value="Média">Média</option>
-                <option value="Alta">Alta</option>
-              </select>
-            </label>
-
-            <label class="search-field">
-              Buscar
-              <input id="searchInput" type="search" placeholder="Título, local ou solicitante" />
-            </label>
-          </div>
-
-          <div class="status-chart" id="statusChart" aria-label="Distribuição por status"></div>
-
-          <div class="ticket-list" id="ticketList" aria-live="polite"></div>
+      <main class="app-shell">
+        <section class="metrics-band" aria-label="Indicadores gerenciais">
+          <article class="metric">
+            <span id="totalMetricLabel">Total</span>
+            <strong id="totalTickets">0</strong>
+          </article>
+          <article class="metric">
+            <span>Abertos</span>
+            <strong id="openTickets">0</strong>
+          </article>
+          <article class="metric">
+            <span>Em atendimento</span>
+            <strong id="progressTickets">0</strong>
+          </article>
+          <article class="metric">
+            <span>Resolvidos</span>
+            <strong id="resolvedTickets">0</strong>
+          </article>
+          <article class="metric accent">
+            <span>Alta prioridade</span>
+            <strong id="highTickets">0</strong>
+          </article>
+          <article class="metric admin-only">
+            <span>Tempo médio</span>
+            <strong id="avgResolution">0h</strong>
+          </article>
+          <article class="metric accent admin-only">
+            <span>SLA vencido</span>
+            <strong id="overdueTickets">0</strong>
+          </article>
+          <article class="metric accent admin-only">
+            <span>Equipamentos</span>
+            <strong id="defectiveEquipment">0</strong>
+          </article>
+          <article class="metric admin-only">
+            <span>Previsão 7 dias</span>
+            <strong id="forecastDemand">0</strong>
+          </article>
         </section>
-      </section>
-    </main>
+
+        <section class="report-dashboard admin-only" aria-label="Relatório gerencial">
+          <article class="report-card report-summary-card">
+            <div class="section-heading compact">
+              <p class="eyebrow">Relatório</p>
+              <h2>Resumo gerencial</h2>
+            </div>
+            <p id="reportSummary">Carregando relatório...</p>
+          </article>
+
+          <article class="report-card status-report-card">
+            <div class="section-heading compact">
+              <p class="eyebrow">Status</p>
+              <h2>Distribuição dos chamados</h2>
+            </div>
+            <div class="donut-chart" id="statusDonut" aria-label="Gráfico de chamados por status"></div>
+            <ul class="chart-legend" id="statusLegend"></ul>
+          </article>
+
+          <article class="report-card chart-card">
+            <div class="section-heading compact">
+              <p class="eyebrow">Categorias</p>
+              <h2>Chamados por categoria</h2>
+            </div>
+            <div class="bar-chart" id="categoryChart"></div>
+          </article>
+
+          <article class="report-card chart-card">
+            <div class="section-heading compact">
+              <p class="eyebrow">Locais</p>
+              <h2>Locais mais afetados</h2>
+            </div>
+            <div class="bar-chart" id="locationChart"></div>
+          </article>
+        </section>
+        <section class="resolution-grid admin-only" aria-label="Painel de resolução dos problemas">
+          <article class="insight-card">
+            <div class="section-heading compact">
+              <p class="eyebrow">Recorrência</p>
+              <h2>Problemas mais repetidos</h2>
+            </div>
+            <ul class="insight-list" id="recurringList"></ul>
+          </article>
+
+          <article class="insight-card">
+            <div class="section-heading compact">
+              <p class="eyebrow">Patrimônio</p>
+              <h2>Equipamentos com defeito</h2>
+            </div>
+            <ul class="insight-list" id="equipmentList"></ul>
+          </article>
+
+          <article class="insight-card">
+            <div class="section-heading compact">
+              <p class="eyebrow">Atendimento</p>
+              <h2>Chamados fora do SLA</h2>
+            </div>
+            <ul class="insight-list" id="overdueList"></ul>
+          </article>
+
+          <article class="insight-card summary-card">
+            <div class="section-heading compact">
+              <p class="eyebrow">Gestão</p>
+              <h2>Visão consolidada</h2>
+            </div>
+            <dl class="summary-list">
+              <div>
+                <dt>Categoria crítica</dt>
+                <dd id="topCategory">Sem dados</dd>
+              </div>
+              <div>
+                <dt>Local recorrente</dt>
+                <dd id="topLocation">Sem dados</dd>
+              </div>
+              <div>
+                <dt>Regra de SLA</dt>
+                <dd id="slaSummary">Alta: 4h | Média: 24h | Baixa: 48h</dd>
+              </div>
+            </dl>
+          </article>
+        </section>
+
+        <section class="content-grid" id="contentGrid">
+          <form class="ticket-form" id="ticketForm" novalidate>
+            <div class="section-heading">
+              <p class="eyebrow">Novo registro</p>
+              <h2>Abertura de chamado</h2>
+            </div>
+
+            <div class="field-grid">
+              <label class="identity-field">
+                Solicitante
+                <input id="requester" name="requester" type="text" placeholder="Nome completo" required />
+              </label>
+
+              <label class="identity-field">
+                Perfil
+                <select id="profile" name="profile" required>
+                  <option value="">Selecione</option>
+                  <option value="Aluno">Aluno</option>
+                  <option value="Professor">Professor</option>
+                  <option value="Colaborador">Colaborador</option>
+                </select>
+              </label>
+
+              <label>
+                Título
+                <input id="title" name="title" type="text" placeholder="Ex.: Projetor sem imagem" required />
+              </label>
+
+              <label>
+                Categoria
+                <select id="category" name="category" required>
+                  <option value="">Selecione</option>
+                  <option value="Infraestrutura">Infraestrutura</option>
+                  <option value="TI">TI</option>
+                  <option value="Acadêmico">Acadêmico</option>
+                  <option value="Administrativo">Administrativo</option>
+                  <option value="Equipamento">Equipamento</option>
+                </select>
+              </label>
+
+              <label>
+                Tipo de local
+                <select id="locationType" name="locationType" required>
+                  <option value="">Selecione</option>
+                  <option value="Sala">Sala</option>
+                  <option value="Laboratório">Laboratório</option>
+                  <option value="Setor administrativo">Setor administrativo</option>
+                  <option value="Área comum">Área comum</option>
+                </select>
+              </label>
+
+              <label>
+                Local
+                <input id="location" name="location" type="text" placeholder="Ex.: Laboratório 03" required />
+              </label>
+
+              <label>
+                Equipamento
+                <input id="equipment" name="equipment" type="text" placeholder="Ex.: Projetor P-204" />
+              </label>
+
+              <label>
+                Prioridade
+                <select id="priority" name="priority" required>
+                  <option value="">Selecione</option>
+                  <option value="Baixa">Baixa</option>
+                  <option value="Média">Média</option>
+                  <option value="Alta">Alta</option>
+                </select>
+              </label>
+            </div>
+
+            <label>
+              Descrição do problema
+              <textarea id="description" name="description" rows="4" placeholder="Descreva o problema observado" required></textarea>
+            </label>
+
+            <p class="form-feedback" id="formFeedback" role="alert"></p>
+
+            <div class="form-actions">
+              <button class="primary-button" type="submit">Cadastrar chamado</button>
+            </div>
+          </form>
+
+          <section class="panel" aria-label="Acompanhamento dos chamados">
+            <div class="section-heading split">
+              <div>
+                <p class="eyebrow" id="trackingEyebrow">Operação</p>
+                <h2 id="trackingTitle">Acompanhamento</h2>
+              </div>
+              <span id="lastUpdate" class="last-update">Sem atualizações</span>
+            </div>
+
+            <div class="toolbar" aria-label="Filtros de chamados">
+              <label>
+                Status
+                <select id="statusFilter">
+                  <option value="Todos">Todos</option>
+                  <option value="Aberto">Aberto</option>
+                  <option value="Em atendimento">Em atendimento</option>
+                  <option value="Resolvido">Resolvido</option>
+                </select>
+              </label>
+
+              <label>
+                Prioridade
+                <select id="priorityFilter">
+                  <option value="Todas">Todas</option>
+                  <option value="Baixa">Baixa</option>
+                  <option value="Média">Média</option>
+                  <option value="Alta">Alta</option>
+                </select>
+              </label>
+
+              <label class="search-field">
+                Buscar
+                <input id="searchInput" type="search" placeholder="Título, local, equipamento ou solicitante" />
+              </label>
+            </div>
+
+            <div class="status-chart" id="statusChart" aria-label="Distribuição por status"></div>
+
+            <div class="ticket-list" id="ticketList" aria-live="polite"></div>
+          </section>
+        </section>
+      </main>
+    </section>
 
     <template id="ticketTemplate">
       <article class="ticket-card">
@@ -211,6 +352,10 @@
             <dt>Resolvido em</dt>
             <dd class="resolved"></dd>
           </div>
+          <div>
+            <dt>SLA</dt>
+            <dd class="sla"></dd>
+          </div>
         </dl>
 
         <div class="ticket-footer">
@@ -222,6 +367,7 @@
               <option value="Resolvido">Resolvido</option>
             </select>
           </label>
+          <p class="readonly-note">Somente ADM altera o status.</p>
         </div>
       </article>
     </template>
@@ -229,3 +375,4 @@
     <script src="app.js"></script>
   </body>
 </html>
+

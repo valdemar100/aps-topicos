@@ -7,51 +7,138 @@ const PUBLIC_DIR = __dirname;
 const DATA_DIR = path.join(__dirname, "data");
 const DATA_FILE = path.join(DATA_DIR, "tickets.json");
 
+const SLA_HOURS = {
+  Alta: 4,
+  Média: 24,
+  Baixa: 48
+};
+
+const demoUsers = [
+  {
+    id: "aluno-lucas",
+    name: "Lucas Lima",
+    email: "aluno@campusflow.com",
+    password: "123456",
+    role: "aluno",
+    profile: "Aluno",
+    label: "Aluno"
+  },
+  {
+    id: "prof-mariana",
+    name: "Mariana Sousa",
+    email: "professor@campusflow.com",
+    password: "123456",
+    role: "professor",
+    profile: "Professor",
+    label: "Professor"
+  },
+  {
+    id: "adm-camila",
+    name: "Camila Gestão",
+    email: "admin@campusflow.com",
+    password: "admin123",
+    role: "admin",
+    profile: "Administrador",
+    label: "ADM"
+  }
+];
+
 const seedTickets = [
   {
-    id: 1003,
+    id: 1006,
     requester: "Mariana Sousa",
     profile: "Professor",
+    userId: "prof-mariana",
     title: "Projetor sem imagem",
     category: "Equipamento",
     locationType: "Sala",
     location: "Sala 204",
     equipment: "Projetor P-204",
     priority: "Alta",
-    description: "A aula comecou e o projetor nao exibe imagem mesmo com o cabo HDMI conectado.",
+    description: "A aula começou e o projetor não exibe imagem mesmo com o cabo HDMI conectado.",
     status: "Aberto",
-    createdAt: "2026-05-23T10:35:00.000Z",
+    createdAt: "2026-05-25T09:35:00.000Z",
     resolvedAt: null
   },
   {
-    id: 1002,
-    requester: "Lucas Lima",
+    id: 1005,
+    requester: "Pedro Henrique",
     profile: "Aluno",
-    title: "Internet instavel no laboratorio",
+    userId: "aluno-pedro",
+    title: "Computador não liga",
+    category: "Equipamento",
+    locationType: "Laboratório",
+    location: "Laboratório 03",
+    equipment: "Computador LAB03-12",
+    priority: "Alta",
+    description: "O computador da bancada 12 não liga e impede a realização da atividade prática.",
+    status: "Em atendimento",
+    createdAt: "2026-05-24T13:20:00.000Z",
+    resolvedAt: null
+  },
+  {
+    id: 1004,
+    requester: "Ana Beatriz",
+    profile: "Professor",
+    userId: "prof-ana",
+    title: "Internet instável no laboratório",
     category: "TI",
     locationType: "Laboratório",
     location: "Laboratório 03",
     equipment: "Rede cabeada",
     priority: "Média",
-    description: "Os computadores perdem conexao durante atividades praticas e atrasam a entrega dos exercicios.",
-    status: "Em atendimento",
-    createdAt: "2026-05-23T09:10:00.000Z",
+    description: "A conexão cai durante as aulas práticas e prejudica o envio das atividades.",
+    status: "Aberto",
+    createdAt: "2026-05-24T08:10:00.000Z",
     resolvedAt: null
   },
   {
-    id: 1001,
+    id: 1003,
+    requester: "Lucas Lima",
+    profile: "Aluno",
+    userId: "aluno-lucas",
+    title: "Internet instável no laboratório",
+    category: "TI",
+    locationType: "Laboratório",
+    location: "Laboratório 03",
+    equipment: "Rede cabeada",
+    priority: "Média",
+    description: "Os computadores perdem conexão durante atividades práticas e atrasam a entrega dos exercícios.",
+    status: "Resolvido",
+    createdAt: "2026-05-23T09:10:00.000Z",
+    resolvedAt: "2026-05-23T15:45:00.000Z"
+  },
+  {
+    id: 1002,
     requester: "Renata Alves",
     profile: "Colaborador",
+    userId: "colab-renata",
     title: "Ar-condicionado com vazamento",
     category: "Infraestrutura",
     locationType: "Setor administrativo",
-    location: "Secretaria academica",
+    location: "Secretaria acadêmica",
     equipment: "Ar-condicionado AC-12",
     priority: "Baixa",
-    description: "Ha gotejamento proximo ao atendimento, mas o setor continua funcionando.",
+    description: "Há gotejamento próximo ao atendimento, mas o setor continua funcionando.",
     status: "Resolvido",
     createdAt: "2026-05-22T16:20:00.000Z",
     resolvedAt: "2026-05-23T08:45:00.000Z"
+  },
+  {
+    id: 1001,
+    requester: "Carlos Mendes",
+    profile: "Colaborador",
+    userId: "colab-carlos",
+    title: "Lâmpada queimada em sala",
+    category: "Infraestrutura",
+    locationType: "Sala",
+    location: "Sala 204",
+    equipment: "Iluminação",
+    priority: "Baixa",
+    description: "Duas lâmpadas estão queimadas e a sala fica escura no período da noite.",
+    status: "Resolvido",
+    createdAt: "2026-05-21T18:15:00.000Z",
+    resolvedAt: "2026-05-22T11:00:00.000Z"
   }
 ];
 
@@ -90,7 +177,7 @@ const server = http.createServer(async (request, response) => {
   }
 });
 
-server.listen(PORT, async () => {
+server.listen(PORT, "0.0.0.0", async () => {
   await ensureDataFile();
   console.log(`CampusFlow 360 rodando em http://localhost:${PORT}`);
 });
@@ -101,8 +188,38 @@ async function handleApi(request, response, url) {
     return;
   }
 
+  if (request.method === "GET" && url.pathname === "/api/users/demo") {
+    sendJson(response, 200, demoUsers.map(stripPassword));
+    return;
+  }
+
+  if (request.method === "POST" && url.pathname === "/api/login") {
+    const payload = await readJsonBody(request, response);
+
+    if (!payload) {
+      return;
+    }
+
+    const user = demoUsers.find((candidate) => {
+      return candidate.email.toLowerCase() === clean(payload.email).toLowerCase() && candidate.password === String(payload.password || "");
+    });
+
+    if (!user) {
+      sendJson(response, 401, { message: "E-mail ou senha inválidos." });
+      return;
+    }
+
+    sendJson(response, 200, stripPassword(user));
+    return;
+  }
+
   if (request.method === "GET" && url.pathname === "/api/tickets") {
     sendJson(response, 200, await readTickets());
+    return;
+  }
+
+  if (request.method === "GET" && url.pathname === "/api/analytics") {
+    sendJson(response, 200, buildAnalytics(await readTickets()));
     return;
   }
 
@@ -125,6 +242,7 @@ async function handleApi(request, response, url) {
       id: getNextId(tickets),
       requester: clean(payload.requester),
       profile: payload.profile,
+      userId: clean(payload.userId) || null,
       title: clean(payload.title),
       category: payload.category,
       locationType: payload.locationType,
@@ -194,6 +312,68 @@ async function handleApi(request, response, url) {
   }
 
   sendJson(response, 404, { message: "Rota não encontrada." });
+}
+
+function buildAnalytics(tickets) {
+  const now = new Date();
+  const resolvedTickets = tickets.filter((ticket) => ticket.status === "Resolvido" && ticket.resolvedAt);
+  const activeTickets = tickets.filter((ticket) => ticket.status !== "Resolvido");
+  const resolutionHours = resolvedTickets.map((ticket) => diffHours(ticket.createdAt, ticket.resolvedAt));
+  const avgResolutionHours = resolutionHours.length
+    ? Number((resolutionHours.reduce((total, hours) => total + hours, 0) / resolutionHours.length).toFixed(1))
+    : 0;
+  const overdueTickets = activeTickets.filter((ticket) => isOverdue(ticket, now));
+  const equipmentIssues = activeTickets
+    .filter((ticket) => ticket.equipment && ticket.equipment !== "Não informado")
+    .map((ticket) => ({
+      id: ticket.id,
+      equipment: ticket.equipment,
+      location: ticket.location,
+      priority: ticket.priority,
+      ageHours: Number(diffHours(ticket.createdAt, now).toFixed(1))
+    }))
+    .sort((a, b) => b.ageHours - a.ageHours);
+  const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+  const recentTickets = tickets.filter((ticket) => new Date(ticket.createdAt) >= sevenDaysAgo);
+  const forecastNext7Days = recentTickets.length > 0 ? Math.max(1, Math.round(recentTickets.length)) : Math.ceil(tickets.length / 2);
+
+  const metrics = {
+    total: tickets.length,
+    open: countByValue(tickets, "status", "Aberto"),
+    progress: countByValue(tickets, "status", "Em atendimento"),
+    resolved: countByValue(tickets, "status", "Resolvido"),
+    highPriority: countByValue(tickets, "priority", "Alta"),
+    overdue: overdueTickets.length,
+    defectiveEquipment: equipmentIssues.length,
+    avgResolutionHours,
+    forecastNext7Days
+  };
+  const topCategory = topGroup(tickets, "category");
+  const topLocation = topGroup(tickets, "location");
+
+  return {
+    generatedAt: now.toISOString(),
+    slaRules: SLA_HOURS,
+    metrics,
+    topCategory,
+    topLocation,
+    distributions: {
+      byStatus: allowedStatuses.map((status) => ({ label: status, count: countByValue(tickets, "status", status) })),
+      byPriority: ["Alta", "Média", "Baixa"].map((priority) => ({ label: priority, count: countByValue(tickets, "priority", priority) })),
+      byCategory: topGroups(tickets, (ticket) => ticket.category, 6),
+      byLocation: topGroups(tickets, (ticket) => ticket.location, 6)
+    },
+    reportSummary: buildReportSummary(metrics, topCategory, topLocation),
+    recurringProblems: topGroups(tickets, (ticket) => `${ticket.category} em ${ticket.location}`, 4),
+    equipmentIssues,
+    overdueTickets: overdueTickets.map((ticket) => ({
+      id: ticket.id,
+      title: ticket.title,
+      priority: ticket.priority,
+      ageHours: Number(diffHours(ticket.createdAt, now).toFixed(1)),
+      slaHours: SLA_HOURS[ticket.priority] || 24
+    }))
+  };
 }
 
 async function serveStaticFile(response, pathname) {
@@ -274,8 +454,52 @@ function validateTicketPayload(payload) {
   return "";
 }
 
+function stripPassword(user) {
+  const { password, ...safeUser } = user;
+  return safeUser;
+}
+
+function buildReportSummary(metrics, topCategory, topLocation) {
+  if (metrics.total === 0) {
+    return "Ainda não existem chamados cadastrados para gerar relatório gerencial.";
+  }
+
+  return `Relatório gerencial: existem ${metrics.total} chamados registrados, sendo ${metrics.open} abertos, ${metrics.progress} em atendimento e ${metrics.resolved} resolvidos. A categoria mais recorrente é ${topCategory.label}, o local mais impactado é ${topLocation.label}, o tempo médio de resolução é ${metrics.avgResolutionHours}h e a previsão simples indica ${metrics.forecastNext7Days} demanda(s) para os próximos 7 dias.`;
+}
+
 function getNextId(tickets) {
   return tickets.length ? Math.max(...tickets.map((ticket) => ticket.id)) + 1 : 1001;
+}
+
+function countByValue(items, field, value) {
+  return items.filter((item) => item[field] === value).length;
+}
+
+function topGroup(items, field) {
+  return topGroups(items, (item) => item[field], 1)[0] || { label: "Sem dados", count: 0 };
+}
+
+function topGroups(items, getKey, limit) {
+  const counts = new Map();
+
+  items.forEach((item) => {
+    const key = clean(getKey(item)) || "Não informado";
+    counts.set(key, (counts.get(key) || 0) + 1);
+  });
+
+  return [...counts.entries()]
+    .map(([label, count]) => ({ label, count }))
+    .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label))
+    .slice(0, limit);
+}
+
+function isOverdue(ticket, now = new Date()) {
+  const slaHours = SLA_HOURS[ticket.priority] || 24;
+  return ticket.status !== "Resolvido" && diffHours(ticket.createdAt, now) > slaHours;
+}
+
+function diffHours(start, end) {
+  return (new Date(end).getTime() - new Date(start).getTime()) / 36e5;
 }
 
 function clean(value) {
@@ -288,3 +512,4 @@ function sendJson(response, statusCode, payload) {
   });
   response.end(JSON.stringify(payload));
 }
+
